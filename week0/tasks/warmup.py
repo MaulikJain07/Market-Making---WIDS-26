@@ -21,7 +21,10 @@ def total_cost(trades):
     Hint: loop over the list and unpack each tuple:  for price, qty in trades:
     """
     # TODO
-    raise NotImplementedError("warm-up: write total_cost")
+    tot = 0
+    for price,qty in trades:
+        tot = tot + price*qty
+    return tot
 
 
 def count_sides(orders):
@@ -34,7 +37,13 @@ def count_sides(orders):
              count_sides([]) -> {"buy": 0, "sell": 0}
     """
     # TODO
-    raise NotImplementedError("warm-up: write count_sides")
+    count = {"buy": 0, "sell": 0}
+    for ord in orders:
+        side = order["side"]
+        qty = order["qty"]
+        count[side] = count[side] + qty
+
+return count
 
 
 def best_quotes(bids, asks):
@@ -46,8 +55,18 @@ def best_quotes(bids, asks):
              best_quotes([], [101]) -> (None, 101)
     """
     # TODO
-    raise NotImplementedError("warm-up: write best_quotes")
+    if bids:
+        best_bid = max(bids)
+    else:
+        best_bid = None
 
+    if asks:
+        best_ask = min(asks)
+    else:
+        best_ask = None
+
+return (best_bid, best_ask)
+    
 
 def clean_prices(raw):
     """`raw` is a list of strings from a messy data file. Some aren't numbers.
@@ -58,8 +77,14 @@ def clean_prices(raw):
     Hint: float("N/A") raises a ValueError. Look up try / except.
     """
     # TODO
-    raise NotImplementedError("warm-up: write clean_prices")
-
+    finale = []
+    for value in raw:
+        try:
+            num = float(value)
+            finale.append(num)
+        except ValueError:
+            continue
+    return finale
 
 # ====================== Part B: NumPy (no loops!) ======================
 # In every function below, the input is a NumPy array.
@@ -74,7 +99,8 @@ def returns(prices):
     Hint: prices[1:] and prices[:-1] are the array shifted by one.
     """
     # TODO
-    raise NotImplementedError("warm-up: write returns")
+    percentage = (prices[1:] - prices[:-1])/prices[:-1]
+    return percentage
 
 
 def moving_average(prices, window):
@@ -85,7 +111,12 @@ def moving_average(prices, window):
     Hint: np.cumsum helps, or look up np.convolve. A loop is fine here if you're stuck.
     """
     # TODO
-    raise NotImplementedError("warm-up: write moving_average")
+    limit = len(prices)-window+1
+    finale=[]
+    for num in range(limit):
+        avg = np.mean(prices[num:num+window])
+        finale.append(avg)
+    return np.array(finale)
 
 
 def big_moves(prices, threshold):
@@ -96,7 +127,11 @@ def big_moves(prices, threshold):
     Hint: np.diff, np.abs, then a boolean mask with np.where. Mind the off-by-one!
     """
     # TODO
-    raise NotImplementedError("warm-up: write big_moves")
+   new = np.diff(prices)
+   mask = np.abs(new) > threshold
+   new2 = np.where(mask)[0]
+
+return new2 + 1
 
 
 def normalize(x):
@@ -106,7 +141,11 @@ def normalize(x):
     Example: normalize(np.array([1, 2, 3])) -> array([-1.2247, 0., 1.2247])
     """
     # TODO
-    raise NotImplementedError("warm-up: write normalize")
+    mean = np.mean(x)
+    std = np.std(x)
+    finale = (x-mean)/std
+
+return finale
 
 
 def max_drawdown(pnl):
@@ -118,4 +157,11 @@ def max_drawdown(pnl):
     Hint: np.maximum.accumulate(pnl) gives the highest value seen so far at each step.
     """
     # TODO
-    raise NotImplementedError("warm-up: write max_drawdown")
+    perm = 0
+    peak=pnl[0]
+    for num in range(1, len(pnl)):
+        peak = max(peak, pnl[i])
+        drawdown=peak-pnl[i]
+        perm=max(perm, drawdown)
+
+return perm
